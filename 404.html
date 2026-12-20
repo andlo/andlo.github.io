@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Moved</title><meta name="robots" content="noindex">
+<script>
+  // anything under the old Klondike address goes to the same place on emkay.ai/klondike; the rest to GitHub
+  var p = location.pathname;
+  if (/^\/ovos-klondike-mercantile(\/|$)/.test(p)) {
+    location.replace("https://emkay.ai/klondike/" + p.replace(/^\/ovos-klondike-mercantile\/?/, "") + location.search + location.hash);
+  } else {
+    location.replace("https://github.com/andlo");
+  }
+</script></head>
+<body style="font-family:system-ui,sans-serif;background:#05070a;color:#c7d0dc;padding:40px">
+<p>OVOS Klondike Mercantile has moved to <a style="color:#22a7f0" href="https://emkay.ai/klondike/">emkay.ai/klondike</a>.</p>
+</body></html>

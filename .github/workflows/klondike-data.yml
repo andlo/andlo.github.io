@@ -1,0 +1,42 @@
+# OVOS Klondike Mercantile moved to emkay-voice/klondike (emkay.ai/klondike). Its pages here send visitors
+# on, but files read by programs can't be redirected – ovos-control-panel's store setting, Emkay Store,
+# ovos-klondike-mercantile-mcp and the shields badges in maintainers' READMEs fetch them from
+# andlo.github.io/ovos-klondike-mercantile/. So the data files are copied from the new repo every
+# three hours (Klondike itself updates every three hours) and kept here as they are there.
+name: klondike-data
+on:
+  schedule:
+    - cron: "47 */3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: klondike-data
+  cancel-in-progress: false
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: emkay-voice/klondike
+          path: .klondike
+          sparse-checkout: docs
+      - name: Copy the data files
+        run: |
+          set -e
+          dest=ovos-klondike-mercantile
+          for f in skills.json meta.json; do cp ".klondike/docs/$f" "$dest/$f"; done
+          for d in compat badges reports schemas; do
+            rm -rf "$dest/$d"
+            [ -d ".klondike/docs/$d" ] && cp -r ".klondike/docs/$d" "$dest/$d"
+          done
+          rm -rf .klondike
+      - name: Commit if anything changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A ovos-klondike-mercantile
+          git diff --cached --quiet || git commit -m "Klondike's data files, copied from emkay-voice/klondike"
+          git push
